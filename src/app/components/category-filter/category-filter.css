@@ -1,0 +1,28 @@
+/* COMPONENT STYLES: these rules apply ONLY inside <app-category-filter>.
+   Angular adds a hidden attribute to every element of this component and to
+   every selector below, so ".chip" cannot accidentally style anything else.
+   (View Encapsulation. React needs CSS Modules or a library for this.) */
+.chip {
+  border: 1px solid #cccccc;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 4px 12px;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.chip-active {
+  background-color: #0f9d8a;
+  border-color: #0f9d8a;
+  color: #ffffff;
+}
+
+.chip-list {
+  list-style: none;
+  margin-left: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

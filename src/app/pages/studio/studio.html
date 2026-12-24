@@ -1,0 +1,46 @@
+<main>
+  <h2>Channel analytics</h2>
+  <p>Signed in as <strong>{{ user()?.email }}</strong></p>
+
+  <table class="analytics">
+    <caption>Performance of {{ videos().length }} videos</caption>
+    <thead>
+      <tr>
+        <th>Video</th>
+        <th>Duration</th>
+        <th>Views</th>
+        <th>Likes</th>
+        <th>Comments</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (v of videos(); track v.id) {
+        <!-- ATTRIBUTE directive: the row lights up on hover, in our chosen colour -->
+        <tr appHighlight="rgba(255, 200, 0, 0.18)">
+          <td>
+            <a [routerLink]="['/watch', v.id]">{{ v.title }}</a>
+            @if (v.visibility === 'private') { (private) }
+          </td>
+          <td>{{ v.duration }}</td>
+          <!-- Two pipes in a row (CHAINING): "1.2M" -> 1200000 -> "12,00,000" -->
+          <td>{{ v.views | views | number }}</td>
+          <td>
+            {{ v.likes | compactNumber }}
+            <!-- STYLE BINDING with a unit: [style.width.%] -->
+            <span class="like-bar" [style.width.%]="(v.likes / maxLikes()) * 100"></span>
+          </td>
+          <td>{{ v.comments.length }}</td>
+        </tr>
+      }
+    </tbody>
+    <tfoot>
+      <tr>
+        <td>Total</td>
+        <td></td>
+        <td>{{ totalViews() | number }}</td>
+        <td>{{ totalLikes() | number }}</td>
+        <td>{{ totalComments() }}</td>
+      </tr>
+    </tfoot>
+  </table>
+</main>

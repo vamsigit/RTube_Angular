@@ -1,0 +1,41 @@
+<!-- @switch picks ONE design. React used: if (layout === "compact") return ...; -->
+@switch (layout()) {
+  @case ('compact') {
+    <!-- Design 3: compact row used in the "Up next" list -->
+    <a [routerLink]="watchUrl()">
+      <img [src]="thumb()" alt="" width="168" />
+      {{ video().title }}
+    </a>
+    <br />
+    <small>{{ video().channel }} &middot; {{ video().views }} views</small>
+  }
+  @default {
+    <!-- Design 1 (grid) and 2 (table).
+         appInteractiveCard = Highlight + Tooltip together (Directive Composition API) -->
+    <div class="video-card" [id]="'video-' + video().id" appInteractiveCard [tooltip]="video().description">
+      <div class="thumb">
+        <a [routerLink]="watchUrl()">
+          <img [src]="thumb()" [alt]="'Thumbnail: ' + video().title" width="320" />
+        </a>
+        @if (layout() === 'grid') {
+          <span class="duration">{{ video().duration }}</span>
+          <!-- The NEW badge exists only when video.isNew is true -->
+          @if (video().isNew) {
+            <span class="badge-new">NEW</span>
+          }
+        }
+      </div>
+      <h3>
+        <!-- {{ }} always prints TEXT: a title like <img onerror=...> cannot run (no XSS) -->
+        <a [routerLink]="watchUrl()">{{ video().title }}</a>
+      </h3>
+      <p><span class="channel">{{ video().channel }}</span></p>
+      <p>
+        <span class="views">{{ video().views }} views</span> &middot; <span class="age">{{ video().age }}</span>
+        @if (layout() === 'table') {
+          &middot; <span class="duration">{{ video().duration }}</span>
+        }
+      </p>
+    </div>
+  }
+}

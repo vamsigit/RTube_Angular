@@ -1,0 +1,38 @@
+<h3 id="comments" tabindex="-1">Comments ({{ count() }})</h3>
+
+<!-- #commentForm="ngForm" gives the template a handle on the whole form.
+     (ngSubmit) = submit WITHOUT a page reload (no event.preventDefault() needed). -->
+<form class="comment-form" #commentForm="ngForm" (ngSubmit)="submit(commentForm)">
+  <input
+    type="text"
+    name="text"
+    placeholder="Add a comment..."
+    [(ngModel)]="text"
+    required
+    minlength="2"
+    maxlength="300"
+    #textModel="ngModel"
+  />
+  <button class="btn" type="submit" [disabled]="commentForm.invalid">Comment</button>
+</form>
+@if (textModel.invalid && textModel.dirty) {
+  <p class="form-error" animate.enter="fade-in">A comment needs at least 2 characters.</p>
+}
+
+<!-- @if / @else replaces React's  {comments.length === 0 ? (...) : (...)} -->
+@if (count() === 0) {
+  <p>No comments yet. Be the first!</p>
+} @else {
+  <ul class="comments">
+    <!-- animate.enter: each NEW comment slides in (ANIMATIONS topic).
+         track c = Angular follows each comment object, like React's key. -->
+    @for (c of comments(); track c) {
+      <li animate.enter="slide-in">
+        <!-- Angular DELETES whitespace-only gaps between tags, so we need &nbsp; here -->
+        <strong>{{ c.user }}</strong>&nbsp;<small>{{ c.age }}</small>
+        <br />
+        {{ c.text }}
+      </li>
+    }
+  </ul>
+}

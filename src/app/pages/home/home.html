@@ -1,0 +1,53 @@
+<main>
+  <section>
+    <h2 id="greeting">{{ greeting() }}</h2>
+    <p>
+      {{ siteName }} is a <strong>video-sharing platform</strong> for engineering students. Watch short,
+      <em>practical</em> coding videos made by students and trainers.
+    </p>
+
+    @if (showForm()) {
+      <!-- TWO-WAY BINDING: [(ngModel)] keeps the box and `name` in sync both ways -->
+      <form class="inline-form" (ngSubmit)="save()" animate.enter="fade-in">
+        <input name="name" placeholder="Your name" [(ngModel)]="name" autofocus />
+        <select name="branch" [(ngModel)]="branch">
+          @for (b of branches; track b) {
+            <option [value]="b">{{ b }}</option>
+          }
+        </select>
+        <button class="btn" type="submit">Save</button>
+        <button class="btn" type="button" (click)="showForm.set(false)">Cancel</button>
+      </form>
+      <!-- Live proof that two-way binding updates on every key press -->
+      <p class="preview">Typing: {{ name || '...' }} ({{ branch }})</p>
+    } @else {
+      <button class="btn" type="button" (click)="showForm.set(true)">Personalise my feed</button>
+    }
+  </section>
+
+  <h3>Browse by category</h3>
+  <!-- [(selected)] = our OWN two-way binding (model() in category-filter.ts) -->
+  <app-category-filter [categories]="categories" [(selected)]="category" />
+
+  <section id="trending">
+    <h2>Trending this week</h2>
+    <div class="video-grid">
+      <!-- track video.id = React's key={video.id} -->
+      @for (video of videos(); track video.id) {
+        <app-video-card [video]="video" layout="grid" />
+      } @empty {
+        <p>No videos in "{{ category() }}" yet. <a routerLink="/upload">Upload one?</a></p>
+      }
+    </div>
+  </section>
+
+  <section>
+    <h2>How {{ siteName }} works</h2>
+    <ol>
+      <li>Watch videos on the <a routerLink="/" fragment="trending">Trending</a> list</li>
+      <li>Follow a <a routerLink="/channel">channel</a> you like</li>
+      <li>Read the <a routerLink="/articles">written notes</a> for each lesson</li>
+      <li><a routerLink="/upload">Upload</a> your own coding video (log in first)</li>
+    </ol>
+  </section>
+</main>

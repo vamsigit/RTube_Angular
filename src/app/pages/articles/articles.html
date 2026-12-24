@@ -1,0 +1,55 @@
+<main>
+  <!-- app-section-heading is the OLD-STYLE (NgModule) component from UiModule -->
+  <app-section-heading title="Articles" [count]="articles.length" />
+  <p>
+    Written notes for our videos. Total reading time: <strong>{{ sum(totalMinutes()) }} min</strong>
+    at
+    <!-- EVENT + PROPERTY binding on a range slider -->
+    <input
+      type="range"
+      min="100"
+      max="400"
+      step="50"
+      [value]="wordsPerMinute()"
+      (input)="wordsPerMinute.set(+$any($event.target).value)"
+      aria-label="Reading speed"
+    />
+    {{ wordsPerMinute() }} words per minute.
+  </p>
+
+  <nav class="toc" aria-label="Table of contents">
+    <h3>On this page</h3>
+    <ol>
+      @for (a of articles; track a.id) {
+        <!-- ScrollTo directive: vertical smooth scroll to the article -->
+        <li><a [appScrollTo]="a.id" [scrollOffset]="10">{{ a.title }}</a></li>
+      }
+    </ol>
+  </nav>
+
+  @for (a of articles; track a.id) {
+    <article class="article" [id]="a.id" tabindex="-1" appHighlight="rgba(15, 157, 138, 0.06)">
+      <h3>{{ a.title }}</h3>
+      <p class="article-meta">
+        {{ a.author | uppercase }} &middot; {{ a.published | date: 'mediumDate' }} &middot;
+        <!-- the number comes from the directive below, through #rt -->
+        <strong appTooltip="Calculated by the ReadTime directive">⏱ {{ rt.minutes() }} min read</strong>
+        ({{ rt.words() }} words) &middot;
+        <a [routerLink]="['/watch', a.videoId]">Watch the video</a>
+      </p>
+
+      <!-- THE READ-TIME DIRECTIVE: counts the words inside this div -->
+      <div
+        appReadTime
+        #rt="readTime"
+        [wordsPerMinute]="wordsPerMinute()"
+        (readTimeChange)="onReadTime(a.id, $event)"
+      >
+        @for (p of a.paragraphs; track $index) {
+          <p>{{ p }}</p>
+        }
+      </div>
+      <p><a appScrollTo="top">↑ Back to top</a></p>
+    </article>
+  }
+</main>

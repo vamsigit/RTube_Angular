@@ -1,0 +1,9 @@
+<ul class="chip-list">
+  @for (c of options(); track c) {
+    <li>
+      <button type="button" class="chip" [class.chip-active]="selected() === c" (click)="choose(c)">
+        {{ c }}
+      </button>
+    </li>
+  }
+</ul>

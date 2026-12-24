@@ -1,0 +1,13 @@
+{
+  // Press F5 in VS Code: starts `npm start` and opens Chrome with breakpoints working in .ts files.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ng serve",
+      "type": "chrome",
+      "request": "launch",
+      "preLaunchTask": "npm: start",
+      "url": "http://localhost:4200/"
+    }
+  ]
+}

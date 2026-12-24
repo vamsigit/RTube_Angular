@@ -1,0 +1,21 @@
+<main>
+  <h2>All videos</h2>
+  <p>The same trending videos, laid out as a <strong>table</strong> of video cards.</p>
+
+  <table class="video-table">
+    <caption>Trending this week ({{ videos().length }} videos)</caption>
+    <tbody>
+      <!-- Nested @for: rows, then cells -->
+      @for (row of rows(); track $index) {
+        <tr>
+          @for (video of row; track video.id) {
+            <td>
+              <!-- Same VideoCard as Home - only the layout input differs -->
+              <app-video-card [video]="video" layout="table" />
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</main>

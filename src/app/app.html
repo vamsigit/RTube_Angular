@@ -1,0 +1,15 @@
+<!-- [class.home]="..." is a CLASS BINDING: adds class="home" only when true.
+     React: <div className={isHome ? "home" : undefined}> -->
+<div [class.home]="isHome()">
+  <app-header />
+
+  <!-- BUILT-IN CONTROL FLOW: @if replaces React's {isHome && <Sidebar />} -->
+  @if (isHome()) {
+    <app-sidebar />
+  }
+
+  <!-- The hole where the current page is drawn. React: <Outlet /> -->
+  <router-outlet />
+
+  <app-footer />
+</div>

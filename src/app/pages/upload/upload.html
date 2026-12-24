@@ -1,0 +1,100 @@
+<main>
+  <h2>Upload a video</h2>
+  <p>
+    Fill the form. A public video appears everywhere on the site immediately. A private one is listed only in
+    Studio.
+  </p>
+
+  <!-- [formGroup] connects this <form> to `form` in upload.ts -->
+  <form class="upload-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label>
+      Video title *
+      <input formControlName="title" placeholder="Angular in 20 Minutes" />
+      <!-- STYLE BINDING: the counter turns red near the limit -->
+      <small [style.color]="form.controls.title.value.length > 70 ? '#cc0000' : null">
+        {{ form.controls.title.value.length }}/80
+      </small>
+    </label>
+    @if (showError('title')) {
+      <p class="form-error" animate.enter="fade-in">
+        <!-- Each validator adds its OWN key to .errors -->
+        @if (form.controls.title.hasError('required')) {
+          Title is required.
+        } @else if (form.controls.title.hasError('minlength')) {
+          Title must be at least 5 characters.
+        } @else if (form.controls.title.hasError('noLetters')) {
+          Title must contain letters or numbers.
+        } @else if (form.controls.title.hasError('duplicate')) {
+          A video with this title already exists.
+        } @else {
+          Title is too long.
+        }
+      </p>
+    }
+
+    <label>
+      Description
+      <textarea formControlName="description" rows="3"></textarea>
+    </label>
+
+    <label>
+      Duration (mm:ss) *
+      <input formControlName="duration" placeholder="15:40" />
+    </label>
+    @if (showError('duration')) {
+      <p class="form-error" animate.enter="fade-in">Duration must look like 12:34.</p>
+    }
+
+    <label>
+      Category
+      <select formControlName="category">
+        @for (c of categories; track c) {
+          <option [value]="c">{{ c }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Tags (comma separated)
+      <input formControlName="tags" placeholder="angular, typescript" />
+    </label>
+
+    <fieldset>
+      <legend>Visibility</legend>
+      <label class="radio"><input type="radio" formControlName="visibility" value="public" /> Public</label>
+      <label class="radio"><input type="radio" formControlName="visibility" value="private" /> Private</label>
+    </fieldset>
+
+    <!-- FormArray: a list of fields that can grow and shrink -->
+    <fieldset formArrayName="chapters">
+      <legend>Chapters (optional)</legend>
+      @for (chapter of chapters.controls; track chapter; let i = $index) {
+        <div class="chapter-row" animate.enter="slide-in" animate.leave="fade-out">
+          <input [formControlName]="i" placeholder="00:00 Introduction" />
+          <button type="button" class="btn" (click)="removeChapter(i)">✕</button>
+        </div>
+        @if (chapter.invalid && chapter.touched) {
+          <small class="form-error">Write it like "03:10 Tags and attributes".</small>
+        }
+      }
+      <button type="button" class="btn" (click)="addChapter()">+ Add chapter</button>
+    </fieldset>
+
+    <button class="btn" type="submit">Upload</button>
+  </form>
+
+  <!-- Live preview from form.valueChanges -->
+  <p class="preview">
+    Preview: <strong>{{ preview().title || '(no title)' }}</strong> &middot; {{ preview().duration || '--:--' }}
+    &middot; {{ preview().visibility }} &middot; form is
+    <strong [style.color]="form.valid ? '#0f9d8a' : '#cc0000'">{{ form.valid ? 'VALID' : 'INVALID' }}</strong>
+  </p>
+
+  <!-- The JSON pipe prints any object: great for debugging forms -->
+  <button type="button" class="link-btn" (click)="showDebug.set(!showDebug())">
+    {{ showDebug() ? 'Hide' : 'Show' }} form value (json pipe)
+  </button>
+  @if (showDebug()) {
+    <pre class="chapters" animate.enter="fade-in">{{ form.getRawValue() | json }}</pre>
+  }
+</main>

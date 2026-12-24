@@ -1,0 +1,36 @@
+<header>
+  <!-- PROPERTY BINDING: [alt]="..." sets the alt PROPERTY from TypeScript.
+       React: alt={`${SITE_NAME} logo`}     <a href> becomes routerLink: no reload -->
+  <a routerLink="/">
+    <img src="/images/logo.png" [alt]="siteName + ' logo'" width="40" />
+  </a>
+
+  <!-- INTERPOLATION: {{ }} prints a value as text. React: {SITE_NAME} -->
+  <h1>{{ siteName }}</h1>
+
+  <nav>
+    <!-- @for replaces React's navLinks.map(...). `track` = React's key.
+         $first is a built-in variable: true for the first item only. -->
+    @for (link of navLinks; track link.label) {
+      @if (!$first) { | }
+      <!-- routerLinkActive adds class="active" on the current page (React: NavLink) -->
+      <a
+        [routerLink]="link.path"
+        [fragment]="link.fragment"
+        [routerLinkActive]="link.fragment ? '' : 'active'"
+        [routerLinkActiveOptions]="{ exact: true }"
+        >{{ link.label }}</a
+      >
+    }
+    |
+    <!-- Custom STRUCTURAL directive: shown only when logged out / logged in -->
+    <a *appIfLoggedIn="false" routerLink="/login" routerLinkActive="active">Login</a>
+    <span *appIfLoggedIn class="user-chip">
+      Hi, {{ auth.user()?.name | titlecase }}
+      <!-- EVENT BINDING: (click)="logout()". React: onClick={logout} -->
+      <button type="button" class="link-btn" (click)="logout()">Logout</button>
+    </span>
+  </nav>
+
+  <app-theme-button />
+</header>

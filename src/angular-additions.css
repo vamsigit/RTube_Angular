@@ -1,0 +1,224 @@
+/* =========================================================
+   Angular version - small additions on top of the original style.css.
+   style.css was copied from the HTML project with only ONE change
+   (body.home -> .home, see section 16). This file started as React's
+   react-additions.css; the Angular-only parts are at the bottom.
+   ========================================================= */
+
+/* routerLinkActive marks the current page with class="active" */
+nav a.active {
+  border-bottom: 3px solid #0f9d8a;
+}
+
+/* Theme button is now a real <button> everywhere (was missing on 2 pages) */
+.subscribe-btn {
+  border: 0;
+  font-family: inherit;
+  font-size: 14px;
+  border-radius: 18px;
+}
+
+.actions .btn,
+.actions .subscribe-btn {
+  margin-right: 8px;
+}
+
+.channel-banner {
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+}
+
+.poster-only {
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- Forms: personalise, comments, upload ---------- */
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  border: 1px solid #cccccc;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #0f0f0f;
+}
+
+.inline-form,
+.comment-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 12px 0;
+}
+
+.comment-form input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.upload-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 520px;
+}
+
+.upload-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.upload-form label.radio {
+  flex-direction: row;
+  align-items: center;
+  font-weight: normal;
+  display: inline-flex;
+  margin-right: 16px;
+}
+
+.upload-form fieldset {
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+.upload-form .btn {
+  align-self: flex-start;
+}
+
+.form-error {
+  color: #cc0000;
+  font-weight: bold;
+}
+
+.preview {
+  margin-top: 16px;
+  color: #606060;
+}
+
+/* ---------- Dark mode for the new pieces ---------- */
+body.dark input,
+body.dark select,
+body.dark textarea {
+  background-color: #272727;
+  color: #f1f1f1;
+  border-color: #303030;
+}
+
+body.dark .upload-form fieldset {
+  border-color: #303030;
+}
+
+body.dark .preview {
+  color: #aaaaaa;
+}
+
+/* =========================================================
+   Angular-only additions
+   ========================================================= */
+
+/* ---------- ANIMATIONS (used with animate.enter / animate.leave) ----------
+   Angular adds the class when the element ENTERS the page and waits for the
+   animation to finish before REMOVING an element (animate.leave). */
+@keyframes fade-in-kf { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide-in-kf { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes fade-out-kf { to { opacity: 0; transform: translateX(16px); } }
+@keyframes shake-kf {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.fade-in  { animation: fade-in-kf 0.3s ease-out; }
+.slide-in { animation: slide-in-kf 0.35s ease-out; }
+.fade-out { animation: fade-out-kf 0.25s ease-in forwards; }
+.shake    { animation: shake-kf 0.3s ease-in-out 2; }
+
+/* Respect users who turned animations off in their operating system */
+@media (prefers-reduced-motion: reduce) {
+  .fade-in, .slide-in, .fade-out, .shake { animation: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+
+/* ---------- Tooltip directive: the bubble is pure CSS ---------- */
+[data-tooltip] { position: relative; }
+[data-tooltip]:hover::after,
+[data-tooltip]:focus-visible::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 260px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #0f0f0f;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: normal;
+  line-height: 1.4;
+  white-space: normal;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* ---------- Interactive card (Directive Composition API) ---------- */
+.interactive-card { border-radius: 8px; }
+.interactive-card:focus-visible { outline: 3px solid #0f9d8a; outline-offset: 2px; }
+
+/* ---------- The HOST ELEMENT difference ----------
+   React: <VideoCard /> leaves NO tag of its own in the page; only its <div> appears.
+   Angular: every component keeps its own tag: <app-video-card><div class="video-card">.
+   The grid CSS (.video-grid is display:flex) would then lay out the
+   <app-video-card> tags, not the cards. display: contents makes the host tag
+   "invisible" to layout, so style.css works unchanged. */
+app-video-card { display: contents; }
+
+/* ---------- Header: login chip ---------- */
+.user-chip { font-weight: bold; color: #0f0f0f; }
+body.dark .user-chip { color: #f1f1f1; }
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #0f9d8a;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Studio: likes bar (style binding [style.width.%]) ---------- */
+.like-bar {
+  display: block;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background-color: #0f9d8a;
+}
+
+/* ---------- Upload: chapters FormArray ---------- */
+.chapter-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.chapter-row input { flex: 1; }
+
+/* ---------- Articles page ---------- */
+.toc { border-left: 4px solid #0f9d8a; padding-left: 12px; margin: 16px 0; }
+.article { padding: 8px 12px; margin-bottom: 24px; border-radius: 8px; max-width: 760px; line-height: 1.6; }
+.article-meta { color: #606060; font-size: 14px; }
+.section-heading small { color: #606060; font-weight: normal; }
+
+body.dark .article-meta,
+body.dark .section-heading small { color: #aaaaaa; }
+body.dark .link-btn { color: #3ec6b3; }

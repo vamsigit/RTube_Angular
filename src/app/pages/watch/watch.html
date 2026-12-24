@@ -1,0 +1,94 @@
+<!-- @if with "as": unwrap the video once and call it v. -->
+@if (video(); as v) {
+  <main class="watch-layout">
+    <div class="watch-primary">
+      <!-- PROPERTY BINDING on media elements: [src], [poster] -->
+      @if (v.videoFile) {
+        <video [src]="v.videoFile" [poster]="v.thumb" controls>Your browser does not support the video tag.</video>
+      }
+      @if (youtubeUrl(); as url) {
+        <iframe
+          [src]="url"
+          title="YouTube video player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+      }
+      @if (!v.videoFile && !v.youtubeId) {
+        <img [src]="v.thumb || defaultThumb" [alt]="v.title" class="poster-only" />
+      }
+
+      <h2 class="video-title">{{ v.title }}</h2>
+      <p>
+        <small>
+          {{ v.views }} views &middot; {{ v.age }} &middot; {{ v.category }}
+          @if (v.visibility === 'private') { &middot; Private }
+        </small>
+        &middot;
+        <a routerLink="/channel"><strong>{{ v.channel }}</strong></a>
+        &middot;
+        <!-- Our ScrollTo directive: smooth vertical scroll to the comments -->
+        <a appScrollTo="comments">Jump to comments</a>
+      </p>
+
+      <p class="actions">
+        <app-like-button [initialLikes]="v.likes" />
+        <app-share-button />
+        <app-subscribe-button />
+      </p>
+
+      <h3>Description</h3>
+      <!-- The ReadTime directive works on ANY text, not only articles -->
+      <div appReadTime #rt="readTime">
+        @if (v.descriptionHtml) {
+          <!-- [innerHTML] shows formatted text. Angular SANITIZES it (removes scripts). -->
+          <p [innerHTML]="v.descriptionHtml"></p>
+        } @else {
+          <p>{{ v.description }}</p>
+        }
+        @if (v.bonusHtml) {
+          <p [innerHTML]="v.bonusHtml"></p>
+        }
+      </div>
+      <p><small>{{ rt.words() }} words &middot; {{ rt.minutes() }} min read</small></p>
+      @if (v.notesFile) {
+        <p><a [href]="v.notesFile" download>Download the notes (PDF)</a></p>
+      }
+
+      @if (v.chapters.length > 0) {
+        <h3>Chapters</h3>
+        <pre class="chapters">{{ v.chapters.join('\n') }}</pre>
+      }
+
+      @if (v.tags.length > 0) {
+        <h3>Tags</h3>
+        <ul class="tags">
+          @for (tag of v.tags; track tag) {
+            <li>#{{ tag }}</li>
+          }
+        </ul>
+      }
+
+      <!-- @defer: the comments code is loaded only when this spot scrolls into view -->
+      @defer (on viewport) {
+        <!-- OUTPUT binding: (added) listens to the child's  added.emit(...) -->
+        <app-comments [comments]="v.comments" (added)="addComment($event)" />
+      } @placeholder {
+        <h3 id="comments">Comments</h3>
+      }
+    </div>
+
+    <aside class="watch-secondary">
+      <h3>Up next</h3>
+      <ol class="up-next">
+        <!-- The SLICE pipe keeps items 0 to 3 -->
+        @for (other of upNext() | slice: 0 : 4; track other.id) {
+          <li><app-video-card [video]="other" layout="compact" /></li>
+        }
+      </ol>
+    </aside>
+  </main>
+} @else {
+  <app-not-found [message]="'No video with id: ' + videoId()" />
+}

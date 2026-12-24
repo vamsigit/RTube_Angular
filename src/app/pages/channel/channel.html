@@ -1,0 +1,62 @@
+<main>
+  <img [src]="channel.banner" [alt]="channel.name + ' channel banner'" class="channel-banner" />
+
+  <div class="channel-info">
+    <img [src]="channel.avatar" [alt]="channel.name + ' channel picture'" width="80" />
+    <h2>{{ channel.name }}</h2>
+    <p>
+      <span class="subscribers">
+        <!-- number pipe uses en-IN (LOCALE_ID in app.config.ts): 2,50,000 -->
+        {{ subscriberCount() | number }} subscribers &middot; {{ channelVideos().length }} videos
+      </span>
+      <app-subscribe-button />
+    </p>
+    <p><a routerLink="/channel" fragment="about">More about this channel</a></p>
+  </div>
+
+  <h3>Placement preparation playlist</h3>
+  <ol class="playlist">
+    <li><a routerLink="/watch/html-basics">HTML in 10 Minutes</a></li>
+    <li>
+      <a routerLink="/watch/dsa-arrays">DSA: Arrays Explained</a>
+      <ul>
+        <li>Part 1: Basics</li>
+        <li>Part 2: Two-pointer technique</li>
+      </ul>
+    </li>
+    <li><a routerLink="/watch/infosys-interview">Cracking the Infosys Interview</a></li>
+  </ol>
+
+  <h3>All videos from {{ channel.name }}</h3>
+  <ol class="playlist">
+    @for (v of channelVideos(); track v.id) {
+      <li>
+        <a [routerLink]="['/watch', v.id]">{{ v.title }}</a>&nbsp;<small>({{ v.duration }})</small>
+      </li>
+    }
+  </ol>
+
+  <h3>Contact and links</h3>
+  <ul>
+    <!-- [href] = PROPERTY BINDING. React: href={`mailto:${channel.email}`} -->
+    <li><a [href]="'mailto:' + channel.email">Business enquiries: {{ channel.email }}</a></li>
+    <li><a [href]="'tel:' + channel.phone">Call: {{ channel.phone }}</a></li>
+    <li><a href="https://github.com/" target="_blank" rel="noopener">CodeCampus on GitHub</a> (opens in a new tab)</li>
+    <li><a href="https://angular.dev/" target="_blank" rel="noopener">Official Angular docs</a> (opens in a new tab)</li>
+    <li><a routerLink="/watch/html-basics" fragment="comments">Read the latest comments</a></li>
+  </ul>
+
+  <h3 id="about">About</h3>
+  <dl>
+    <dt>Joined</dt>
+    <!-- DATE pipe: '2024-03-12' -> 12 March 2024 -->
+    <dd>{{ channel.joined | date: 'd MMMM y' }}</dd>
+    <dt>Location</dt>
+    <dd>{{ channel.location | uppercase }}</dd>
+    <dt>Total views</dt>
+    <!-- our CUSTOM pipe with a parameter: 5700000 -> 5.7 million -->
+    <dd>{{ channel.totalViews | compactNumber: 'long' }}</dd>
+    <dt>Description</dt>
+    <dd>{{ channel.description }}</dd>
+  </dl>
+</main>

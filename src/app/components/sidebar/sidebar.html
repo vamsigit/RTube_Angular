@@ -1,0 +1,5 @@
+<aside class="sidebar">
+  @for (link of links; track link.label) {
+    <a [routerLink]="link.path" [fragment]="link.fragment">{{ link.label }}</a>
+  }
+</aside>

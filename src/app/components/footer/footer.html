@@ -1,0 +1,13 @@
+<footer>
+  <p>
+    <small>
+      <!-- The DATE PIPE formats a Date: 'yyyy' -> 2026. Never out of date.
+           React: new Date().getFullYear() -->
+      &copy; {{ today | date: 'yyyy' }} {{ siteName }} &middot;
+      <a routerLink="/channel" fragment="about">About the channel</a> &middot;
+      <!-- Our ScrollTo DIRECTIVE: smooth scroll to the top.
+           React: onClick={(e) => { e.preventDefault(); window.scrollTo(0, 0); }} -->
+      <a appScrollTo="top">Back to top</a>
+    </small>
+  </p>
+</footer>
